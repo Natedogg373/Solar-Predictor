@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SunSage - Solar Potential Calculator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="sun-logo">☀️</div>
+            <h1>SunSage</h1>
+            <p class="tagline">Discover Your Home's Solar Potential</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Form -->
+            <div class="form-container" id="inputForm">
+                <form id="solarForm" class="solar-form">
+                    <div class="form-section">
+                        <h2>🏠 Home Details</h2>
+                        
+                        <div class="form-group">
+                            <label for="home_sqft">Home Square Footage</label>
+                            <input type="number" id="home_sqft" name="home_sqft" required min="500" max="10000" placeholder="e.g., 2400">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="stories">Number of Stories</label>
+                            <select id="stories" name="stories" required>
+                                <option value="">Select...</option>
+                                <option value="1">1 Story</option>
+                                <option value="2" selected>2 Stories</option>
+                                <option value="3">3+ Stories</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>🏠 Roof Characteristics</h2>
+                        
+                        <div class="form-group">
+                            <label for="roof_type">Roof Type</label>
+                            <select id="roof_type" name="roof_type" required>
+                                <option value="">Select roof style...</option>
+                                <option value="gable">Gable (Two Slopes)</option>
+                                <option value="hip">Hip (Four Slopes)</option>
+                                <option value="flat">Flat Roof</option>
+                                <option value="complex">Complex/Multiple</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="roof_direction">Main Roof Direction</label>
+                            <select id="roof_direction" name="roof_direction" required>
+                                <option value="">Which way does it face?</option>
+                                <option value="south">South 🧭</option>
+                                <option value="southwest">Southwest</option>
+                                <option value="southeast">Southeast</option>
+                                <option value="west">West</option>
+                                <option value="east">East</option>
+                                <option value="north">North</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="roof_pitch">Roof Pitch</label>
+                            <select id="roof_pitch" name="roof_pitch" required>
+                                <option value="">Select pitch...</option>
+                                <option value="flat">Flat (0-3/12)</option>
+                                <option value="low">Low Slope (4-6/12)</option>
+                                <option value="medium" selected>Medium (7-9/12)</option>
+                                <option value="steep">Steep (10/12+)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="shade_trees">Tree Shade</label>
+                            <select id="shade_trees" name="shade_trees" required>
+                                <option value="">Select shade level...</option>
+                                <option value="none">No Shade ☀️</option>
+                                <option value="some" selected>Some Shade 🌤️</option>
+                                <option value="heavy">Heavy Shade 🌳</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>💰 Utility Rates</h2>
+                        <div class="form-group">
+                            <label for="utility_rate">Electricity Rate ($/kWh)</label>
+                            <input type="number" id="utility_rate" name="utility_rate" step="0.01" min="0.08" max="0.30" value="0.14" placeholder="0.14">
+                            <small>Texas average: $0.14/kWh</small>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="calculate-btn" id="calculateBtn">
+                        <span class="btn-text">Calculate Solar Potential</span>
+                        <span class="btn-loading" style="display: none;">Calculating...</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-container" id="resultsContainer" style="display: none;">
+                <div class="results-header">
+                    <h2>✨ Your Solar Analysis</h2>
+                    <button class="back-btn" onclick="showForm()">← New Calculation</button>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value" id="systemSize">-</div>
+                        <div class="metric-label">System Size</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="annualSavings">-</div>
+                        <div class="metric-label">Annual Savings</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="paybackYears">-</div>
+                        <div class="metric-label">Payback Period</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="lifetimeSavings">-</div>
+                        <div class="metric-label">25-Year Savings</div>
+                    </div>
+                </div>
+
+                <!-- Detailed Results -->
+                <div class="detailed-results">
+                    <div class="result-section">
+                        <h3>System Details</h3>
+                        <div class="result-grid">
+                            <div class="result-item">
+                                <span class="result-label">Estimated Panels:</span>
+                                <span class="result-value" id="estimatedPanels">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Annual Production:</span>
+                                <span class="result-value" id="annualProduction">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Roof Area:</span>
+                                <span class="result-value" id="roofArea">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h3>Financial Breakdown</h3>
+                        <div class="result-grid">
+                            <div class="result-item">
+                                <span class="result-label">System Cost:</span>
+                                <span class="result-value" id="grossCost">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Federal Credit:</span>
+                                <span class="result-value" id="federalCredit">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Net Cost:</span>
+                                <span class="result-value" id="netCost">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Monthly Savings:</span>
+                                <span class="result-value" id="monthlySavings">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h3>ROI Analysis</h3>
+                        <div class="roi-badge" id="roiBadge">
+                            <span class="roi-rating" id="roiRating">-</span>
+                            <span class="roi-percentage" id="roiPercentage">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading Spinner -->
+        <div class="loading" id="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Analyzing your solar potential...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
